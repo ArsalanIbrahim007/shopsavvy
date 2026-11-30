@@ -1,0 +1,19 @@
+# Security headers for every page of the website (Cloudflare Pages reads this file; 2026-11-30, after the showcase's question on
+# security). The API sets its own (backend/src/app.js, helmet). Cloudflare already redirects http:// to https://.
+#
+# - Strict-Transport-Security: browsers use https only for this site, even when a link or typed address says http.
+# - Content-Security-Policy: scripts only from this site (plus the one inline theme script below, by its hash), data only from this
+#   site and the ShopSavvy API, pictures from the stores over https, no plugins, and no other site may frame these pages.
+#   If you edit the inline script in index.html, replace its sha256 below (the theme then still works, it only flashes until then).
+#   A different API address (VITE_API_URL) must be added to connect-src.
+# - X-Frame-Options / frame-ancestors: no other site can show ShopSavvy inside a frame (clickjacking).
+# - Permissions-Policy: the site never uses the camera, microphone, location or payments.
+# - Referrer-Policy: a store opened from ShopSavvy learns only "shopsavvy.pages.dev", never what was searched.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-TmYVp9gJam7DEkqTXd52OBMpQAgTclj/7wZnzD/PdOU='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self' data:; connect-src 'self' https://cranium-espresso-sway.ngrok-free.dev; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
