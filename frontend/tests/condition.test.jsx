@@ -191,12 +191,12 @@ describe("Results: used, refurbished and open-box products", () => {
     const section = await screen.findByRole("region", { name: /used, refurbished and open box/i });
 
     expect(within(section).getByRole("heading", { level: 2, name: "Used, refurbished and open box (1)" })).toBeInTheDocument();
-    expect(within(section).getAllByRole("article").map(titleOf)).toEqual(["Samsung Galaxy A17 256GB (Used)"]);
+    expect(within(section).getAllByRole("article").map(titleOf)).toEqual(["Samsung Galaxy A17 · 256GB · Used"]);
     expect(within(within(section).getByRole("article")).getByText("Used")).toBeInTheDocument();
     expect(section).toHaveTextContent(/never compared with new prices/);
 
     const all = screen.getAllByRole("article").map(titleOf);
-    expect(all).toEqual(["Samsung Galaxy A17 256GB", "Samsung Galaxy A17 256GB (Used)"]);
+    expect(all).toEqual(["Samsung Galaxy A17 · 256GB", "Samsung Galaxy A17 · 256GB · Used"]);
     const newCard = screen.getAllByRole("article")[0];
     expect(within(newCard).queryByText("Used")).toBeNull();
     expect(section.contains(newCard)).toBe(false);

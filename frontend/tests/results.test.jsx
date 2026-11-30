@@ -112,7 +112,7 @@ describe("Results: summary", () => {
     // The results hold phones and a TV: the price figures are about the phones, and say so.
     expect(cards).toHaveTextContent("PKR 64,000Smartphones, at PriceOye");
     // The biggest gap on one product (A17: 67,000 - 64,000); no average, which across different products describes nothing.
-    expect(cards).toHaveTextContent("Biggest savingPKR 3,000on Samsung Galaxy A17 256GB");
+    expect(cards).toHaveTextContent("Biggest savingPKR 3,000on Samsung Galaxy A17 · 256GB");
     expect(cards).not.toHaveTextContent(/average/i);
     expect(cards).toHaveTextContent("PriceOyeSmartphones, deal score 92 out of 100");
     expect(screen.getByText(/last updated just now/i)).toBeInTheDocument();
@@ -217,19 +217,19 @@ describe("Results: the product cards", () => {
     await screen.findAllByRole("article");
     const card = screen.getAllByRole("article").find((a) => a.textContent.includes("Galaxy A17"));
 
-    expect(card).toHaveTextContent("Samsung Galaxy A17 256GB");
+    expect(card).toHaveTextContent("Samsung Galaxy A17 · 256GB");
     expect(card).toHaveTextContent("PKR 64,000");
     expect(card).toHaveTextContent("PriceOye"); // the store: its mark and name
     expect(card).toHaveTextContent("Good deal");
     expect(card).toHaveTextContent("Compared at 4 stores");
     expect(within(card).queryByRole("table")).toBeNull(); // the comparison table is on the product page
-    expect(within(card).getByRole("link", { name: "Samsung Galaxy A17 256GB" })).toHaveAttribute("href", "/product/phone-a1"); // the offer's own title, then its id (lib/productPath.js)
+    expect(within(card).getByRole("link", { name: "Samsung Galaxy A17 · 256GB" })).toHaveAttribute("href", "/product/phone-a1"); // the offer's own title, then its id (lib/productPath.js)
   });
 
   it("opens the product page from a card, remembering this exact list so Back can return to it", async () => {
     renderResults("/results?q=samsung&sort=lowestPrice&platforms=mega,priceoye");
     await screen.findAllByRole("article");
-    fireEvent.click(screen.getAllByRole("link", { name: "Samsung Galaxy A17 256GB" })[0]);
+    fireEvent.click(screen.getAllByRole("link", { name: "Samsung Galaxy A17 · 256GB" })[0]);
     expect(where()).toBe("/product/phone-a1"); // the card opens its cheapest offer
     expect(screen.getByTestId("state")).toHaveTextContent("/results?q=samsung&sort=lowestPrice&platforms=mega,priceoye"); // the address as it was, filters included
   });
@@ -302,11 +302,11 @@ describe("Results: filters and sorting live in the URL", () => {
   it("sorts by lowest price, reorders the products, and remembers it in the URL", async () => {
     renderResults("/results?q=samsung");
     await screen.findAllByRole("article");
-    expect(titles()[0]).toBe("Samsung Galaxy A17 256GB"); // most offers first by default
+    expect(titles()[0]).toBe("Samsung Galaxy A17 · 256GB"); // most offers first by default
 
     fireEvent.click(stores().getByRole("radio", { name: /lowest price/i }));
     expect(where()).toContain("sort=lowestPrice");
-    expect(titles()).toEqual(["Samsung Galaxy A17 256GB", "Samsung 55 inch 4K TV", "Samsung Galaxy A57 128GB"]);
+    expect(titles()).toEqual(["Samsung Galaxy A17 · 256GB", "Samsung 55 inch 4K TV", "Samsung Galaxy A57 · 128GB"]);
     expect(stores().getByRole("radio", { name: /lowest price/i })).toBeChecked();
   });
 
@@ -320,12 +320,12 @@ describe("Results: filters and sorting live in the URL", () => {
     expect(where()).toBe("/results?q=samsung"); // typing alone changes nothing
     fireEvent.blur(min);
     expect(where()).toContain("minPrice=100000");
-    expect(titles()).toEqual(["Samsung Galaxy A57 128GB"]);
+    expect(titles()).toEqual(["Samsung Galaxy A57 · 128GB"]);
 
     fireEvent.change(stores().getByLabelText("Max"), { target: { value: "111000" } });
     fireEvent.keyDown(stores().getByLabelText("Max"), { key: "Enter" });
     expect(where()).toContain("maxPrice=111000");
-    expect(titles()).toEqual(["Samsung Galaxy A57 128GB"]);
+    expect(titles()).toEqual(["Samsung Galaxy A57 · 128GB"]);
     expect(screen.getByRole("status")).toHaveTextContent(/your filters leave/i);
   });
 
@@ -339,7 +339,7 @@ describe("Results: filters and sorting live in the URL", () => {
 
     fireEvent.click(within(storage).getByRole("checkbox", { name: /128 GB/ }));
     expect(where()).toContain("storage=128");
-    expect(titles()).toEqual(["Samsung Galaxy A57 128GB"]);
+    expect(titles()).toEqual(["Samsung Galaxy A57 · 128GB"]);
   });
 
   it("offers the brand as a filter, formatted, and keeps the choice in the URL", async () => {
@@ -355,7 +355,7 @@ describe("Results: filters and sorting live in the URL", () => {
 
     fireEvent.click(within(brand).getByRole("checkbox", { name: /^Apple/ }));
     expect(where()).toBe("/results?q=phone&brand=apple");
-    expect(titles()).toEqual(["Apple iPhone 16 128GB"]);
+    expect(titles()).toEqual(["Apple iPhone 16 · 128GB"]);
   });
 
   it("switches category, clears the previous category's facet choices, and offers the new category's filters", async () => {
@@ -383,7 +383,7 @@ describe("Results: filters and sorting live in the URL", () => {
   it("starts from a shared URL: everything in it is applied", async () => {
     renderResults("/results?q=samsung&platforms=priceoye,mega&minPrice=100000&sort=lowestPrice&storage=128");
     await screen.findAllByRole("article");
-    expect(titles()).toEqual(["Samsung Galaxy A57 128GB"]);
+    expect(titles()).toEqual(["Samsung Galaxy A57 · 128GB"]);
     expect(store("Telemart")).not.toBeChecked();
     expect(stores().getByRole("radio", { name: /lowest price/i })).toBeChecked();
     expect(stores().getByLabelText("Min")).toHaveValue(100000);

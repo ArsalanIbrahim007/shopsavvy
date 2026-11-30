@@ -54,9 +54,9 @@ describe("Product page: the tab title and the relative verdict", () => {
   it("titles the tab with the product and its lowest price", async () => {
     serve(four(), { name: "Samsung Galaxy A17 256GB" });
     renderProduct();
-    await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 256GB" });
+    await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 · 256GB" });
     // set by an effect just after the page draws, so waited for rather than read at once
-    await waitFor(() => expect(document.title).toBe("Samsung Galaxy A17 256GB from PKR 64,000 · ShopSavvy"));
+    await waitFor(() => expect(document.title).toBe("Samsung Galaxy A17 · 256GB from PKR 64,000 · ShopSavvy"));
   });
 
   it("does not call a store well above the lowest price a good deal, in the table or in its verdict", async () => {
@@ -80,7 +80,7 @@ describe("Product page: the product and its offers", () => {
     serve(four(), { name: "Samsung Galaxy A17 8GB RAM 256GB Storage PTA Approved" }); // the group's name, not this listing's own title
     renderProduct();
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 8GB RAM 256GB Storage PTA Approved" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 · 8GB / 256GB · PTA Approved" })).toBeInTheDocument();
     const card = screen.getByRole("article");
     expect(card).toHaveTextContent("PKR 64,000");
     expect(card).toHaveTextContent("Lowest at PriceOye");
@@ -109,7 +109,7 @@ describe("Product page: the product and its offers", () => {
     const lone = offer("p1", "priceoye", 64000, { title: "Samsung Galaxy A17 6GB 128GB" });
     vi.mocked(api.getListing).mockResolvedValue({ listing: lone, offers: [], summary: null, productGroup: null });
     renderProduct();
-    expect(await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 6GB 128GB" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 · 6GB / 128GB" })).toBeInTheDocument();
     expect(rowsOf().map(priceOf)).toEqual(["PKR 64,000"]);
     expect(screen.getByRole("article")).toHaveTextContent("1 offer from 1 store");
   });
@@ -196,7 +196,7 @@ describe("Product page: the name", () => {
     for (const name of ["", "   ", 5, null, {}]) {
       serve(four(), { name: "Samsung Galaxy A17 8GB" });
       const { unmount } = renderProduct("p1", { from: "/results?q=x", name });
-      expect(await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 8GB" }), String(name)).toBeInTheDocument();
+      expect(await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 · 8GB RAM" }), String(name)).toBeInTheDocument();
       unmount();
     }
   });

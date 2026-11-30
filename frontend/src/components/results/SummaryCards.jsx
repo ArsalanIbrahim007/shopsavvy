@@ -13,6 +13,7 @@ import { platformName } from "../../lib/platforms.js";
 import { summarizeOffers } from "../../lib/summary.js";
 import { StoreMark } from "../StoreLogo.jsx";
 import "./results.css";
+import { displayName } from "../../lib/displayName.js";
 
 // Each figure has a small drawing, placed after its words (so a screen reader, and the words' order, are unchanged): the stores'
 // logos, the store of the lowest price, the saving as the cheapest price against the dearest, and the deal score as a ring.
@@ -83,7 +84,7 @@ export default function SummaryCards({ summary, main = summary, mainCategory = n
         <p className="eyebrow">Biggest saving</p>
         <p className="summary-card__value price">{saving ? formatPrice(saving.saving) : "—"}</p>
         <p className="small muted">
-          {saving ? `on ${saving.group.productName}` : "No product here is sold at two different prices"}
+          {saving ? `on ${displayName(saving.group.productName, saving.group.offers?.[0]?.productCategory)}` : "No product here is sold at two different prices"}
         </p>
         {saving && <SavingBar low={savingLow} high={savingLow + saving.saving} />}
       </div>

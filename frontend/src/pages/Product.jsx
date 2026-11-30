@@ -27,6 +27,7 @@ import ResultGroup from "../components/results/ResultGroup.jsx";
 import { Skeleton } from "../components/Skeleton.jsx";
 import "../components/product/product.css";
 import "./Product.css";
+import { displayName } from "../lib/displayName.js";
 
 function Explainer() {
   return (
@@ -69,7 +70,8 @@ function canonicalAddress(offers) {
 /** The tab title: the product and its lowest price ("Apple iPhone 17 Pro 256GB from PKR 439,999"). */
 function productTitle(data, state) {
   const lowest = summarizeOffers(offersOf(data)).lowest;
-  return lowest ? `${productName(data, state)} from ${formatPrice(lowest.price)}` : productName(data, state);
+  const name = displayName(productName(data, state), data.listing?.productCategory);
+  return lowest ? `${name} from ${formatPrice(lowest.price)}` : name;
 }
 
 export default function Product() {

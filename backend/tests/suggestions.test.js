@@ -21,8 +21,17 @@ describe("productNameFromTitle", () => {
     expect(productNameFromTitle("Lenovo ThinkPad E14 14 Inches Core i7").text).toBe("Lenovo ThinkPad E14");
     expect(productNameFromTitle("Vivo Y31d With Official Warranty").text).toBe("Vivo Y31d");
     expect(productNameFromTitle("Lenovo Thinkpad E15 15.6 Inches Core i5").text).toBe("Lenovo Thinkpad E15");
-    expect(productNameFromTitle("LENOVO THINKPAD T14 14TH GEN Intel Core Ultra 7").text).toBe("LENOVO THINKPAD T14");
+    expect(productNameFromTitle("LENOVO THINKPAD T14 14TH GEN Intel Core Ultra 7").text).toBe("Lenovo Thinkpad T14"); // capitals tidied (2026-11-30)
     expect(productNameFromTitle("Samsung Galaxy Watch 8 40mm").text).toBe("Samsung Galaxy Watch 8");
+  });
+
+  it("ends a name where the store's sales text starts (2026-11-30: 'Redmi Note 15 Pro At', '... 0', '... By', '... ROM')", () => {
+    const alfamall = "Redmi Note 15 Pro 8GB+256GB ROM Official Pta Approved 1Year Official Warranty At 0% Markup On Upto 6 Months Installments By Microtel Trading";
+    expect(productNameFromTitle(alfamall).text).toBe("Redmi Note 15 Pro");
+    expect(productNameFromTitle("Redmi Note 15 Pro Black 8GB 256GB").text).toBe("Redmi Note 15 Pro");
+    expect(productNameFromTitle("Samsung A17 One Year Warranty").text).toBe("Samsung A17");
+    expect(productNameFromTitle("REDMI NOTE 15 PRO PLUS 12GB 512GB").text).toBe("Redmi Note 15 Pro Plus");
+    expect(productNameFromTitle("Iphone 17 Pro Max 256").text).toBe("iPhone 17 Pro Max");
   });
 
   it("caps the name at five words and returns null for nothing usable", () => {

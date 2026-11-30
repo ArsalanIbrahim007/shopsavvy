@@ -109,7 +109,7 @@ describe("Product page: what it tells search engines", () => {
 
   it("carries its schema.org Product, a description, and one canonical address whichever offer it was opened at", async () => {
     const { container, unmount } = renderAt("p3"); // opened at the dearest offer
-    await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 256GB" });
+    await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 · 256GB" });
 
     const script = container.querySelector('script[type="application/ld+json"]');
     expect(JSON.parse(script.textContent)).toMatchObject({ "@type": "Product", offers: { lowPrice: 64000, highPrice: 67000, offerCount: 3 } });

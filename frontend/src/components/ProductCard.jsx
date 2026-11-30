@@ -19,6 +19,7 @@ import ProductImage from "./ProductImage.jsx";
 import VerdictBadge from "./VerdictBadge.jsx";
 import CompareButton from "./CompareButton.jsx";
 import "./cards.css";
+import { displayName } from "../lib/displayName.js";
 
 export default function ProductCard({ group }) {
   const { pathname, search } = useLocation();
@@ -41,7 +42,7 @@ export default function ProductCard({ group }) {
           title the shopper clicked (the page re-groups the product, and its first title can differ) */}
       <Link {...prefetchProps(best._id)} to={productPath(best._id, best.title)} state={{ from: `${pathname}${search}`, name: group.productName }} className="product-card__link">
         <ProductImage src={best.imageUrl} alt="" />
-        <h3 className="product-card__name">{group.productName}</h3>
+        <h3 className="product-card__name">{displayName(group.productName, best.productCategory)}</h3>
       </Link>
 
       <div className="product-card__price">
@@ -61,7 +62,7 @@ export default function ProductCard({ group }) {
       </div>
 
       <p className="small muted product-card__stores">{storeCountText(summary.platformCount)}</p>
-      <CompareButton item={{ id: String(best._id), name: group.productName, category: best.productCategory, image: best.imageUrl }} />
+      <CompareButton item={{ id: String(best._id), name: displayName(group.productName, best.productCategory), category: best.productCategory, image: best.imageUrl }} />
     </article>
   );
 }

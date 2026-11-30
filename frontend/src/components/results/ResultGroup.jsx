@@ -22,6 +22,7 @@ import VerdictBadge from "../VerdictBadge.jsx";
 import FairPrice from "./FairPrice.jsx";
 import OfferTable from "./OfferTable.jsx";
 import "./results.css";
+import { displayName } from "../../lib/displayName.js";
 
 export default function ResultGroup({ group, currentId, colour = null, onColour }) {
   const allOffers = group.offers ?? [];
@@ -62,7 +63,7 @@ export default function ResultGroup({ group, currentId, colour = null, onColour 
             {pta && <VerdictBadge tone={pta.tone} label={pta.label} title={pta.reason} />}
             {badges.map((badge) => <VerdictBadge key={badge.id} tone={badge.tone} label={badge.label} title={badge.reason} />)}
           </div>
-          <h1 className="result-group__name">{group.productName}</h1>
+          <h1 className="result-group__name">{displayName(group.productName, category)}</h1>
           <p className="small muted">
             {offerCountText(summary)}
             {saving > 0 ? ` · you can save up to ${formatPrice(saving)}` : ""}

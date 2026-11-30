@@ -16,6 +16,7 @@ import ProductImage from "./ProductImage.jsx";
 import { StoreMark } from "./StoreLogo.jsx";
 import VerdictBadge from "./VerdictBadge.jsx";
 import "./ProofCard.css";
+import { displayName } from "../lib/displayName.js";
 
 const ROTATE_MS = 7000;
 
@@ -41,7 +42,7 @@ function Proof({ item }) {
     <div className="proof__body">
       <Link {...prefetchProps(item.id)} to={productPath(item.id, item.title)} className="proof__product">
         <ProductImage src={item.imageUrl} alt="" height={64} priority />
-        <span className="proof__name">{item.productName}</span>
+        <span className="proof__name">{displayName(item.productName, item.productCategory ?? item.category)}</span>
       </Link>
 
       <div className="proof__claim">

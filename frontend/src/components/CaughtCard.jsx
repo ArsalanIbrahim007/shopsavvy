@@ -12,13 +12,14 @@ import { StoreMark } from "./StoreLogo.jsx";
 import ProductImage from "./ProductImage.jsx";
 import VerdictBadge from "./VerdictBadge.jsx";
 import "./cards.css";
+import { displayName } from "../lib/displayName.js";
 
 export default function CaughtCard({ item }) {
   return (
     <article className="product-card card caught-card">
       <Link {...prefetchProps(item.id)} to={productPath(item.id, item.title)} className="product-card__link">
         <ProductImage src={item.imageUrl} alt="" />
-        <h3 className="product-card__name">{item.productName}</h3>
+        <h3 className="product-card__name">{displayName(item.productName, item.productCategory ?? item.category)}</h3>
       </Link>
 
       <div className="product-card__price">

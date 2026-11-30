@@ -14,6 +14,7 @@ import { StoreMark } from "./StoreLogo.jsx";
 import ProductImage from "./ProductImage.jsx";
 import VerdictBadge from "./VerdictBadge.jsx";
 import "./cards.css";
+import { displayName } from "../lib/displayName.js";
 
 export default function DropCard({ item }) {
   const { drop } = item;
@@ -23,7 +24,7 @@ export default function DropCard({ item }) {
       <Link {...prefetchProps(item._id)} to={productPath(item._id, item.title)} className="product-card__link">
         <ProductImage src={item.imageUrl} alt="" />
         <p className="product-card__kicker small muted">{categoryName(item.productCategory)}</p>
-        <h3 className="product-card__name">{item.title}</h3>
+        <h3 className="product-card__name">{displayName(item.title, item.productCategory)}</h3>
       </Link>
 
       <div className="product-card__price">
