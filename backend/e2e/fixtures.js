@@ -19,7 +19,7 @@ const item = (platform, title, price, slug, extra = {}) => ({
 export const A17 = "Samsung Galaxy A17 8GB 256GB PTA Approved";
 export const IPHONE = "Apple iPhone 17 Pro 256GB PTA Approved";
 // As the site shows them (frontend/src/lib/displayName.js, 2026-11-30): the store's title above is what is stored and searched.
-export const A17_SHOWN = "Samsung Galaxy A17 · 8GB / 256GB · PTA Approved";
+export const A17_SHOWN = "Samsung Galaxy A17 · 8GB + 256GB · PTA Approved";
 export const IPHONE_SHOWN = "Apple iPhone 17 Pro · 256GB · PTA Approved";
 export const AC = "Haier 1.5 Ton DC Inverter AC HSU-18HFPAAS";
 
