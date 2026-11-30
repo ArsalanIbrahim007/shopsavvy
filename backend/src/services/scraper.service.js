@@ -14,7 +14,7 @@
 import { VISIBLE_PLATFORMS_FILTER } from "../config/platforms.js";
 import Listing from "../models/listing.model.js";
 import PriceHistory from "../models/priceHistory.model.js";
-import { normalizeTitle } from "./normalizeTitle.service.js";
+import { normalizeTitle, ramStorageShorthand } from "./normalizeTitle.service.js";
 import { scrapeAllPlatforms } from "../scrapers/index.js";
 import { extractAttributes, extractBrand } from "./productAttributes.service.js";
 import { extractExtras } from "./scrapedExtras.service.js";
@@ -95,6 +95,26 @@ async function storedDataState(query) {
 /**
  * Converts a ScrapedListing to a Listing model document.
  */
+// AlfaMall phone listings that name no storage (2026-11-30, Arsalan): its sellers write "Apple iPhone 17 Pro Max Official Pta Approved
+// Mercantile Stock With 2Years and Care Official Warranty__On Installment By Microtel Trading" at PKR 499,999 to 1,187,000, with no
+// 256 / 512 / 1TB anywhere, so the phone cannot be placed with its version and each showed as a product "only at this store".
+// They are not stored. A title with the storage written short ("8/256") is kept; other stores are not affected.
+export const UNPLACEABLE_PHONE_STORES = ["alfamall"];
+// The storage stated in a way the attribute reader does not take: "(08-256)", "12-256", "Pro Max 256 |", "1TB" (a person reads it).
+const STORAGE_HINT = /\b\d{1,2}\s*[-/+]\s*(?:32|64|128|256|512)\b|(?<![\d.])(?:64|128|256|512)(?![\d.]|\s*(?:mm|mah|hz|inch|"))|\b[12]\s*tb\b/i;
+// Bands and watches a store files under phones ("Samsung Galaxy Fit 3"): not what this is about.
+const NOT_A_PHONE = /\b(fit|watch|band|buds|tab|pad)\b/i;
+export function unplaceablePhone(item) {
+  if (!UNPLACEABLE_PHONE_STORES.includes(item?.platform)) return false;
+  const title = item.title ?? "";
+  const attributes = extractAttributes(title);
+  if (attributes.productCategory !== "smartphone" || NOT_A_PHONE.test(title)) return false;
+  // One listing for several capacities ("iPhone 16 Pro Max 128, 256 , 512 & 1Tb ..."): which one the price is for cannot be told.
+  const capacities = new Set([...title.matchAll(/(?<![\d.])(32|64|128|256|512)(?![\d.])|\b([12])\s*tb\b/gi)].map((m) => (m[1] ?? `${m[2]}tb`).toLowerCase()));
+  if (capacities.size >= 3) return true;
+  return attributes.storageGb == null && !ramStorageShorthand(title) && !STORAGE_HINT.test(title);
+}
+
 function toListingDoc(scraped) {
   const doc = {
     platform:        scraped.platform,
@@ -177,7 +197,7 @@ async function runScrapersAndSave(query, opts = {}) {
     // A price that cannot be real is skipped, and a "was" price that is not above the
     // current price is dropped (it is not a discount). See priceSanity.service.js.
     const checked = sanitizePrices(scrapedItem);
-    if (!checked.ok) {
+    if (!checked.ok || unplaceablePhone(scrapedItem)) {
       skippedPrices++;
       continue;
     }

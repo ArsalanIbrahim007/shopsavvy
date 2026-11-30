@@ -24,11 +24,18 @@ export const DISABLED_PLATFORMS = ["daraz", "telemart", "w11stop", "paklap"];
 // listing at a store we only search). Out of date at 7 days (offerFreshness.service.js: labelled, ranked last), hidden at 15; a
 // search that finds it again shows it again. The cut-off is worked out each time the filter is read (a getter: `{ ...filter }`
 // and Mongo both read it then), so a long-running API never keeps the cut-off of its start.
+//
+// And listings that cannot be bought (2026-11-30, the evaluators at the showcase): PriceOye keeps old phones online marked
+// "Discontinued", with their last price and no Buy button (the Galaxy J5 (2016) at Rs 22,499), and future ones marked "Coming soon".
+// The scraper reads that mark (priceoye.scraper.js availabilityOf -> `availability`). Out of stock stays visible: it is temporary
+// and labelled. When the store sells it again the mark is cleared at the next refresh and the listing is shown again.
+export const UNBUYABLE = ["discontinued", "coming_soon"];
 export const HIDE_AFTER_DAYS = 15;
 export const VISIBLE_PLATFORMS_FILTER = {
   platform: { $nin: DISABLED_PLATFORMS },
   supersededAt: null,
   notInCatalogueSince: null,
+  availability: { $nin: UNBUYABLE },
   get lastScrapedAt() {
     return { $gte: new Date(Date.now() - HIDE_AFTER_DAYS * 24 * 3600 * 1000) };
   },

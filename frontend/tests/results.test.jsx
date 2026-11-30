@@ -87,6 +87,13 @@ describe("Results: summary", () => {
     expect(screen.getByText("Samsung Galaxy A17", { selector: "strong" })).toBeInTheDocument();
   });
 
+  it("says a product is no longer sold when the stores only list it as discontinued (2026-11-30, the Galaxy J5)", async () => {
+    vi.mocked(api.searchListings).mockReset().mockResolvedValue({ offers: [], groups: [], groupCount: 0, summary: null, matched: 0, grouped: 0, matchedBy: null, notForSale: "discontinued" });
+    renderResults("/results?q=samsung%20galaxy%20j5");
+    expect(await screen.findByText('"samsung galaxy j5" is discontinued')).toBeInTheDocument();
+    expect(screen.getByText(/is no longer sold: the stores list it as discontinued/)).toBeInTheDocument();
+  });
+
   it("says nothing of the kind when every match is shown", async () => {
     vi.mocked(api.searchListings).mockReset().mockResolvedValue({ offers: [], groups: [A17], groupCount: 1, summary: null, matched: 3, grouped: 3 });
     renderResults("/results?q=galaxy");

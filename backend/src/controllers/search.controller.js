@@ -4,7 +4,7 @@
 // groups the listings into products (in a worker for large sets, grouping.service.js) and ranks them.
 
 import { AppError } from "../errors/AppError.js";
-import { VISIBLE_PLATFORMS_FILTER } from "../config/platforms.js";
+import { UNBUYABLE, VISIBLE_PLATFORMS_FILTER } from "../config/platforms.js";
 import Listing from "../models/listing.model.js";
 import { detectQueryCategory } from "../scrapers/productCategory.js";
 import { hasAdminKey } from "../middleware/adminKey.middleware.js";
@@ -271,7 +271,10 @@ export async function findSearchListings(trimmedQuery, searchFilter) {
     };
     const scored = candidates.map((listing) => ({ listing, words: leadingWords(listing) }));
     const best = Math.max(0, ...scored.map((s) => s.words));
-    if (best >= 2) {
+    // Never past the model number (2026-11-30): "samsung galaxy j5" (no longer sold) fell back to "samsung galaxy" and showed 122
+    // other Samsung products. The words kept must reach the first word with a digit, as the extension's matcher requires.
+    const firstNumber = cleanTokens.findIndex((token) => /\d/.test(token));
+    if (best >= 2 && best > firstNumber) {
       listings = scored.filter((s) => s.words === best).map((s) => s.listing);
       matchedBy = "fewer_words";
       searchedFor = cleanTokens.slice(0, best).join(" ");
@@ -391,6 +394,19 @@ export async function searchListings(req, res) {
 
   let found = await findSearchListings(trimmedQuery, searchFilter);
 
+  // Nothing for sale, but a store still lists it as discontinued or coming soon (hidden, config/platforms.js UNBUYABLE): the page
+  // says so ("no longer sold") instead of a bare "No products found" (2026-11-30, the Galaxy J5).
+  // Found before asking the stores, so such a search answers at once (the stores are still asked, in the background): with nothing
+  // visible, every "samsung galaxy j5" search waited ~30 s for all the stores.
+  const notForSaleOf = async (result) => {
+    if (result.listings.length) return null;
+    const unbuyable = await findSearchListings(trimmedQuery, { ...searchFilter, availability: { $in: UNBUYABLE } });
+    // Only the search as typed, never a close spelling or fewer words: a typo is not "discontinued".
+    if (!unbuyable.listings.length || !["exact", "words"].includes(unbuyable.matchedBy)) return null;
+    return unbuyable.listings.some((listing) => listing.availability === "discontinued") ? "discontinued" : "coming_soon";
+  };
+  let notForSale = await notForSaleOf(found);
+
   // Whether to ask the stores is decided from what this search would show: fresh when one of its results was checked within the
   // freshness window, stale when it has results but all older (answered now, refreshed in the background), missing when it has
   // none (it waits for the stores). Judging by whether a stored title contained the phrase word for word, as before, called
@@ -408,13 +424,17 @@ export async function searchListings(req, res) {
     // since 2026-11-18: "ipad ari" and "gre 1.5 ton" found the iPad Air and Gree ACs and then waited 141-161 s for every store
     // (audit). They are shown at once, labelled as close spellings on the page, and the list updates when the stores answer.
     // Found with fewer words (a pasted store title): the same, shown at once (2026-11-24).
-    state: found.matchedBy === "spelling" || found.matchedBy === "fewer_words" ? "stale" : resultsState(found.listings),
+    state: found.matchedBy === "spelling" || found.matchedBy === "fewer_words" || notForSale ? "stale" : resultsState(found.listings),
   });
   console.log("[search]", refreshResult);
 
   // The stores were asked and waited for (nothing was stored, or a forced refresh): read the results again.
-  if (refreshResult.scraped) found = await findSearchListings(trimmedQuery, searchFilter);
+  if (refreshResult.scraped) {
+    found = await findSearchListings(trimmedQuery, searchFilter);
+    notForSale = await notForSaleOf(found);
+  }
   let { listings } = found;
+
 
   // At most MAX_SEARCH_LISTINGS, the most relevant, are grouped: a broad search ("tv": 5,117 listings) took 34 s, and now answers
   // in about a second. `matched` tells the shopper how many there were, so they can narrow it (searchRanking.service.js).
@@ -517,6 +537,8 @@ export async function searchListings(req, res) {
     matchedBy: found.matchedBy,
     // With "fewer_words": the leading words that found them ("audionic airbud 550"), which the page names.
     searchedFor: found.searchedFor,
+    // "discontinued" / "coming_soon" when nothing is for sale but a store lists it as such; the page says so.
+    notForSale,
     groupCount: groups.length,
     summary: {
       platforms: platforms.length,

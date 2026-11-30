@@ -32,7 +32,9 @@ connectDB().then(() => {
 });
 
 // Kept so a shutdown can stop them; a disabled job returns null.
-const jobs = [startPriceHistoryJob(), startAlertCheckJob()].filter(Boolean);
+// ALERT_CHECKS=off for a second API beside the running one (a local test copy): two processes checking the same alerts could send
+// one email twice.
+const jobs = [startPriceHistoryJob(), process.env.ALERT_CHECKS === "off" ? null : startAlertCheckJob()].filter(Boolean);
 
 const server = app.listen(PORT, () => {
   console.log(`ShopSavvy backend running on port ${PORT}`);

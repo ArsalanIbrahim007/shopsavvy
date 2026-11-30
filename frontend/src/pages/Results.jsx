@@ -48,6 +48,7 @@ const searchResult = (result) => ({
   spelling: result.matchedBy === "spelling",
   // Found by the first words only (a pasted store title, or junk after the model): the page names the words that found them.
   searchedFor: result.matchedBy === "fewer_words" ? result.searchedFor ?? null : null,
+  notForSale: result.notForSale ?? null,
 });
 
 function useResults(query, browseCategory, browseBrand) {
@@ -88,12 +89,19 @@ function useResults(query, browseCategory, browseBrand) {
   return first.status === "success" ? { ...first, data: current } : first;
 }
 
-function Empty({ query }) {
+// A product no store sells any more, or not yet (the server hides listings marked "Discontinued" or "Coming soon", 2026-11-30).
+const NOT_FOR_SALE = {
+  discontinued: "is no longer sold: the stores list it as discontinued, with no way to buy it, so it is not shown.",
+  coming_soon: "is not on sale yet: the stores list it as coming soon, with no way to buy it, so it is not shown.",
+};
+
+function Empty({ query, notForSale = null }) {
+  const reason = query && NOT_FOR_SALE[notForSale];
   return (
     <div className="card" style={{ padding: "var(--space-6)", maxWidth: 560 }}>
-      <h2 style={{ fontSize: "1.125rem" }}>No products found{query ? ` for "${query}"` : ""}</h2>
+      <h2 style={{ fontSize: "1.125rem" }}>{reason ? `"${query}" ${notForSale === "discontinued" ? "is discontinued" : "is coming soon"}` : `No products found${query ? ` for "${query}"` : ""}`}</h2>
       <p className="muted" style={{ marginTop: "var(--space-2)" }}>
-        Check the spelling, or try a shorter search such as the brand and model.
+        {reason ? `This product ${reason} Try a current model instead.` : "Check the spelling, or try a shorter search such as the brand and model."}
       </p>
       <p style={{ marginTop: "var(--space-4)" }}>
         <Link className="btn btn-ghost" to="/">Back to the home page</Link>
@@ -353,7 +361,7 @@ export default function Results() {
     return (
       <div className="container page-tall" style={{ paddingBlock: "var(--space-6)", display: "grid", gap: "var(--space-4)" }}>
         <h1 style={{ fontSize: "1.75rem" }}>{query ? `Results for "${query}"` : categoryName(browseCategory)}</h1>
-        <Empty query={query} />
+        <Empty query={query} notForSale={results.data.notForSale} />
       </div>
     );
   }

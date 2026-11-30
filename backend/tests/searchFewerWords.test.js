@@ -64,6 +64,12 @@ describe("a search with words no title has", () => {
     expect(found.searchedFor).toBe(null);
   });
 
+  it("never drops the model number: an unsold model is not answered with the whole brand (2026-11-30)", async () => {
+    const found = await search("Audionic Airbud 999");
+    expect(found.matchedBy).not.toBe("fewer_words");
+    expect(found.listings.map((l) => l._id)).not.toContain("1");
+  });
+
   it("never drops to a single word", async () => {
     const found = await search("Audionic Nothingmatches Here");
     expect(found.matchedBy).not.toBe("fewer_words");
