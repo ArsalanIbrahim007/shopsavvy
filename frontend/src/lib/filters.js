@@ -28,7 +28,9 @@ export const FACET_DEFS = {
   brand: { title: "Brand", field: "brand", order: "count", format: formatBrand, normalize: (v) => String(v).trim().toLowerCase(), exclude: ["nothing"] },
   // A title that states no storage is an option of its own, "Storage not stated" (0): DigiMall and PriceOye titles rarely state it,
   // and choosing 256 GB used to hide them without a word (audit S-014, 2026-11-19).
-  storage: { title: "Storage", field: "storageGb", numeric: true, order: "value", format: (gb) => (gb === UNSTATED ? "Storage not stated" : formatCapacity(gb)), unstated: true },
+  // An offer whose title states none takes its product's (withProductStorage): "Galaxy Tab S10 FE · 8GB / 128GB" was listed under
+  // "Storage not stated" because a few of its offers' titles say nothing (2026-11-30).
+  storage: { title: "Storage", field: "storageGb", fallback: "productStorageGb", numeric: true, order: "value", format: (gb) => (gb === UNSTATED ? "Storage not stated" : formatCapacity(gb)), unstated: true },
   ram: { title: "RAM", field: "ramGb", numeric: true, order: "value", format: formatCapacity },
   screen: { title: "Screen size", field: "screenInches", numeric: true, order: "value", format: formatScreen },
   resolution: { title: "Resolution", field: "resolution", order: "resolution" },
@@ -140,8 +142,23 @@ export function inCategory(offers, category) {
 const UNSTATED = 0;
 
 function facetValue(offer, def) {
-  const value = def.unstated && (offer[def.field] === null || offer[def.field] === undefined) ? UNSTATED : offer[def.field];
+  const own = offer[def.field] ?? (def.fallback ? offer[def.fallback] : undefined);
+  const value = def.unstated && (own === null || own === undefined) ? UNSTATED : own;
   return def.normalize && value !== null && value !== undefined && value !== "" ? def.normalize(value) : value;
+}
+
+/**
+ * The offers of every product, each offer that states no storage given its product's (`productStorageGb`): the server's reading of
+ * the phone (group.phone.storage), else the storage most of the product's offers state. Only for filtering: the offer is not changed.
+ */
+export function offersWithProductStorage(groups) {
+  return (groups ?? []).flatMap((group) => {
+    const offers = group.offers ?? [];
+    const counts = new Map();
+    for (const offer of offers) if (offer.storageGb) counts.set(offer.storageGb, (counts.get(offer.storageGb) ?? 0) + 1);
+    const storage = group.phone?.storage || [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+    return storage ? offers.map((offer) => (offer.storageGb ? offer : { ...offer, productStorageGb: storage })) : offers;
+  });
 }
 
 /** Offers that satisfy every selected filter. An empty selection means "no constraint". */

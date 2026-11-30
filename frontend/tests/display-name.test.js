@@ -21,6 +21,11 @@ describe("displayName: the product, not the seller's sales text (2026-11-30)", (
     expect(displayName("APPLE IPHONE 17 PRO MAX (Free Original Apple USB-C 20W Power Adapter) | PTA Approved", "smartphone")).toBe("Apple iPhone 17 Pro Max · PTA Approved");
   });
 
+  it("reads bars between every part as separators, not as the start of sales text (2026-11-30: 'Apple · 256GB')", () => {
+    expect(displayName("Apple | iPad Pro | 11inch | M5 Chip | 256GB | WiFi | Black", "tablet")).toBe("Apple iPad Pro 11inch M5 Chip · 256GB");
+    expect(displayName("Apple | iPad Air 7 | 11inch | M3 Chip | 128GB | WiFi | Grey", "tablet")).toBe("Apple iPad Air 7 11inch M3 Chip · 128GB");
+  });
+
   it("keeps a clean name as it is", () => {
     expect(displayName("Redmi Note 9", "smartphone")).toBe("Redmi Note 9");
     expect(displayName("Samsung 55 Inch Crystal UHD 4K Smart TV", "tv")).toBe("Samsung 55 Inch Crystal UHD 4K Smart TV");

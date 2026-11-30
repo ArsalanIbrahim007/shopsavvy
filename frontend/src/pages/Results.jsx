@@ -16,7 +16,7 @@ import { categoryName, FEATURED_CATEGORIES } from "../lib/categories.js";
 import { splitByCondition } from "../lib/condition.js";
 import {
   FACET_KEYS_FOR_RESET, activeCategory, applyFilters, buildFacets, categoryCounts, emptyFilters, filterGroups, filtersToParams, withCategoryBrands,
-  groupKey, inCategory, isFiltered, parseFilters, platformOptions, priceBounds, sortGroups,
+  groupKey, inCategory, isFiltered, offersWithProductStorage, parseFilters, platformOptions, priceBounds, sortGroups,
 } from "../lib/filters.js";
 import { formatNumber, timeAgo } from "../lib/format.js";
 import { linkStoreName } from "../lib/productLink.js";
@@ -135,7 +135,8 @@ function ResultsView({ groups, total, refreshing = false, narrowed = null, spell
     return () => document.body.classList.remove("sheet-open");
   }, [filtersOpen]);
 
-  const allOffers = groups.flatMap((group) => group.offers ?? []);
+  // An offer stating no storage counts with its product's for the filters (lib/filters.js offersWithProductStorage).
+  const allOffers = offersWithProductStorage(groups);
   const category = activeCategory(allOffers, filters.category);
   // Browsing a category, the brand filter counts the whole category's products (the server's), not the 50 shown: it had listed
   // "Apple 2" (2026-11-10).

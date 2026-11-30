@@ -11,7 +11,8 @@
  * Matched with a word-boundary regex instead of a plain substring check.
  */
 // "rog" too: as a substring it made an "MXG PGC-01 Frog Mechanism Gaming Chair" a laptop.
-const WORD_BOUNDARY_KEYWORDS = new Set(["tv", "oven", "rog", "hub"]);
+// "tablet" too: "Edifier Tabletop Wireless Bluetooth Speaker" was filed as a tablet (2026-11-30).
+const WORD_BOUNDARY_KEYWORDS = new Set(["tv", "oven", "rog", "hub", "tablet"]);
 
 // Phone makers' bare names: they also sell earbuds, cameras, air purifiers, scooters... ("Redmi Buds 8", "Xiaomi Smart Air Purifier 4
 // Lite" and "XIAOMI SOLAR OUTDOOR CAMERA" were filed as phones, 2026-11-08: the brand tied with the product's own word, and the phone

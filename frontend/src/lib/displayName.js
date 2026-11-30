@@ -46,7 +46,11 @@ function tidyCase(text) {
  * @param {string} [category] the product's category ("smartphone", "laptop", ...): phones and tablets get the model / memory / PTA form
  */
 export function displayName(name, category) {
-  const title = String(name ?? "").replace(/\s+/g, " ").trim();
+  let title = String(name ?? "").replace(/\s+/g, " ").trim();
+  // Bars between every part ("Apple | iPad Pro | 11inch | M5 Chip | 256GB | WiFi | Black", AlfaMall): not the start of sales text but
+  // separators, when the part before the first bar is one word. They became "Apple · 256GB" (2026-11-30).
+  const first = title.split("|")[0].trim();
+  if (title.includes("|") && first.split(" ").length < 2) title = title.replace(/\s*\|\s*/g, " ");
   if (!title) return title;
   if (!PHONE_CATEGORIES.has(category)) {
     const cut = title.replace(SALES_TEXT, "").replace(/[\s,;:|–-]+$/, "").trim();
