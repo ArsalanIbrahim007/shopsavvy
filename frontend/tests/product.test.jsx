@@ -80,7 +80,7 @@ describe("Product page: the product and its offers", () => {
     serve(four(), { name: "Samsung Galaxy A17 8GB RAM 256GB Storage PTA Approved" }); // the group's name, not this listing's own title
     renderProduct();
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 · 8GB / 256GB · PTA Approved" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 · 8GB + 256GB · PTA Approved" })).toBeInTheDocument();
     const card = screen.getByRole("article");
     expect(card).toHaveTextContent("PKR 64,000");
     expect(card).toHaveTextContent("Lowest at PriceOye");
@@ -109,7 +109,7 @@ describe("Product page: the product and its offers", () => {
     const lone = offer("p1", "priceoye", 64000, { title: "Samsung Galaxy A17 6GB 128GB" });
     vi.mocked(api.getListing).mockResolvedValue({ listing: lone, offers: [], summary: null, productGroup: null });
     renderProduct();
-    expect(await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 · 6GB / 128GB" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 · 6GB + 128GB" })).toBeInTheDocument();
     expect(rowsOf().map(priceOf)).toEqual(["PKR 64,000"]);
     expect(screen.getByRole("article")).toHaveTextContent("1 offer from 1 store");
   });

@@ -64,7 +64,7 @@ describe("Product page address", () => {
 
   it("asks the API for the id at the end of a readable address", async () => {
     renderAt(`/product/samsung-galaxy-a17-8gb-256gb-${ID(1)}`);
-    await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 · 8GB / 256GB" });
+    await screen.findByRole("heading", { level: 1, name: "Samsung Galaxy A17 · 8GB + 256GB" });
     expect(vi.mocked(api.getListing).mock.calls[0][0]).toBe(ID(1));
     expect(screen.getByTestId("address").textContent).toBe(`/product/samsung-galaxy-a17-8gb-256gb-${ID(1)}`);
   });

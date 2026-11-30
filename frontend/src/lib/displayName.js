@@ -2,7 +2,7 @@
 //
 // Stores, AlfaMall above all, put their offer in the title: "Redmi Note 15 8Gb 128GB Official Pta Approved 1Year Official Warranty
 // At 0% Markup On Upto 6 Months Installments By Microtel Trading". A phone or tablet is shown as its model, RAM / storage, PTA or
-// non-PTA and network ("Redmi Note 15 · 8GB / 128GB · PTA Approved"); anything else loses the sales text after the product.
+// non-PTA and network ("Redmi Note 15 · 8GB + 128GB · PTA Approved"); anything else loses the sales text after the product.
 // Only for showing: search, matching and grouping still read the store's own title (the server's normalizeTitle for those).
 
 const PHONE_CATEGORIES = new Set(["smartphone", "tablet"]);
@@ -60,7 +60,8 @@ export function displayName(name, category) {
   const model = tidyCase((end > 0 ? title.slice(0, end) : title).replace(/[\s,;:|–-]+$/, "").trim());
   if (model.length < 3 || !/[a-z]/i.test(model)) return title;
   const { ram, storage } = memoryOf(title);
-  const memory = ram && storage ? `${size(ram)} / ${size(storage)}` : storage ? size(storage) : ram ? `${size(ram)} RAM` : "";
+  // RAM and storage joined with "+" ("8GB + 256GB"), not a slash (2026-11-30, Arsalan: the slash looked bad).
+  const memory = ram && storage ? `${size(ram)} + ${size(storage)}` : storage ? size(storage) : ram ? `${size(ram)} RAM` : "";
   const pta = /\bnon[\s-]?pta\b/i.test(title) ? "Non-PTA" : /\bpta\b/i.test(title) ? "PTA Approved" : "";
   const network = /\b5g\b/i.test(title) && !/\b5g\b/i.test(model) ? "5G" : "";
   // Never hide that a phone is not new: "Samsung Galaxy A17 256GB (Used)".

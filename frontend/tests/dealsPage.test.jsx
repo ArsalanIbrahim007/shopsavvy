@@ -43,7 +43,7 @@ describe("Verified deals page", () => {
   it("lists every deal with its price and saving, and the biggest saving in the header", async () => {
     at("/deals");
     expect(await screen.findByText("Haier 8kg Front Load Washing Machine")).toBeInTheDocument();
-    expect(screen.getByText("Samsung Galaxy A17 · 8GB / 256GB")).toBeInTheDocument();
+    expect(screen.getByText("Samsung Galaxy A17 · 8GB + 256GB")).toBeInTheDocument();
     expect(screen.getByText("18% below typical")).toBeInTheDocument();
     expect(screen.getByText("18% below")).toBeInTheDocument();
     expect(screen.getByText(/2 deals, biggest saving first/)).toBeInTheDocument();
@@ -52,7 +52,7 @@ describe("Verified deals page", () => {
 
   it("narrows to one category from the address and from a chip", async () => {
     at("/deals?category=smartphone");
-    await screen.findByText("Samsung Galaxy A17 · 8GB / 256GB");
+    await screen.findByText("Samsung Galaxy A17 · 8GB + 256GB");
     expect(api.getDeals).toHaveBeenLastCalledWith(expect.objectContaining({ category: "smartphone" }));
     fireEvent.click(within(screen.getByRole("navigation", { name: "Category" })).getByRole("link", { name: /Washing machines/ }));
     await waitFor(() => expect(api.getDeals).toHaveBeenLastCalledWith(expect.objectContaining({ category: "washing_machine" })));
@@ -69,7 +69,7 @@ describe("Verified deals page", () => {
     vi.mocked(api.getDeals).mockRejectedValueOnce(new ApiError({ status: 0, code: "NETWORK_ERROR" }));
     at("/deals");
     fireEvent.click(await screen.findByRole("button", { name: /try again/i }));
-    expect(await screen.findByText("Samsung Galaxy A17 · 8GB / 256GB")).toBeInTheDocument();
+    expect(await screen.findByText("Samsung Galaxy A17 · 8GB + 256GB")).toBeInTheDocument();
   });
 
   it("is where the header's Deals link goes", async () => {

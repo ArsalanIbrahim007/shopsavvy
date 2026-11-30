@@ -37,7 +37,9 @@ function storageShorthand(text) {
 // A storage size written without "GB": "Apple Iphone 17 Pro Max 256 | PTA Approved", "VIVO Y500 (8GB | 256)" (2026-11-27). One of
 // the sizes phones are sold in, standing alone (not "256GB", "5000mAh", "6/128", "1/2").
 function bareStorage(text) {
-  const m = String(text).match(/(?<![\d./+-])\b(64|128|256|512)\b(?!\s*(?:[a-z]|\/|\+|-\s*\d|\.\d))/i);
+  // Blocked when a unit follows ("256GB", "256 nits", "5000mAh"), or a digit/slash/plus/decimal, but allowed before a word of store
+  // wording ("256 Official PTA Approved", AlfaMall, 2026-11-30: it had shown "only at this store", apart from the 256GB group).
+  const m = String(text).match(/(?<![\d./+-])\b(64|128|256|512)\b(?!\s*(?:(?:gb|tb|mah|mp|mega|hz|nits?|bit|mm|cm|inch|px|w|wh|kg|watt)\b|\d|\/|\+|-\s*\d|\.\d))/i);
   return m ? Number(m[1]) : null;
 }
 

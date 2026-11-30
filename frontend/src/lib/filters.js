@@ -28,7 +28,7 @@ export const FACET_DEFS = {
   brand: { title: "Brand", field: "brand", order: "count", format: formatBrand, normalize: (v) => String(v).trim().toLowerCase(), exclude: ["nothing"] },
   // A title that states no storage is an option of its own, "Storage not stated" (0): DigiMall and PriceOye titles rarely state it,
   // and choosing 256 GB used to hide them without a word (audit S-014, 2026-11-19).
-  // An offer whose title states none takes its product's (withProductStorage): "Galaxy Tab S10 FE · 8GB / 128GB" was listed under
+  // An offer whose title states none takes its product's (withProductStorage): "Galaxy Tab S10 FE · 8GB + 128GB" was listed under
   // "Storage not stated" because a few of its offers' titles say nothing (2026-11-30).
   storage: { title: "Storage", field: "storageGb", fallback: "productStorageGb", numeric: true, order: "value", format: (gb) => (gb === UNSTATED ? "Storage not stated" : formatCapacity(gb)), unstated: true },
   ram: { title: "RAM", field: "ramGb", numeric: true, order: "value", format: formatCapacity },

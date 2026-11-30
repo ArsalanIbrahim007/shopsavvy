@@ -193,6 +193,7 @@ const CATEGORIES = {
             "screen protector",
             "back cover",
             "battery (bl", // "Infinix Note 12 Battery (BL-44FX)": a replacement battery, not the phone
+            "benks", // a phone-case brand: "Benks iPhone 16 Pro Max Montage Kevlar Limited Edition" was shown as a phone (2026-11-30)
             "purifier", // "Infinix Smart Air Purifier": a phone line's name on an appliance (2026-11-08)
             ...FOR_A_DEVICE,
             ...FOR_A_PHONE,
